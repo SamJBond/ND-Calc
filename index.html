@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ND Calc">
+<meta name="theme-color" content="#1c1c1e">
+<title>ND Calculator</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --bg2: #f5f5f4;
+    --bg3: #ebebea;
+    --border: rgba(0,0,0,0.15);
+    --border2: rgba(0,0,0,0.25);
+    --text: #1a1a1a;
+    --text2: #6b6b6a;
+    --text3: #9b9b9a;
+    --blue: #185FA5;
+    --green: #3B6D11;
+    --amber: #BA7517;
+    --red: #A32D2D;
+    --radius: 8px;
+    --radius-lg: 12px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1c1c1e;
+      --bg2: #2c2c2e;
+      --bg3: #3a3a3c;
+      --border: rgba(255,255,255,0.12);
+      --border2: rgba(255,255,255,0.22);
+      --text: #f2f2f7;
+      --text2: #aeaeb2;
+      --text3: #6e6e73;
+      --blue: #4da3ff;
+      --green: #7ec641;
+      --amber: #ffa938;
+      --red: #ff6b6b;
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; background: var(--bg3); font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif; color: var(--text); }
+  body { padding: env(safe-area-inset-top, 16px) env(safe-area-inset-right, 0) env(safe-area-inset-bottom, 16px) env(safe-area-inset-left, 0); }
+  .page { max-width: 480px; margin: 0 auto; padding: 16px 16px 32px; }
+  h1 { font-size: 17px; font-weight: 600; color: var(--text); margin-bottom: 2px; }
+  .tagline { font-size: 13px; color: var(--text2); margin-bottom: 20px; }
+  .card { background: var(--bg); border-radius: var(--radius-lg); padding: 16px; margin-bottom: 12px; border: 0.5px solid var(--border); }
+  .section-label { font-size: 11px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 12px; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+  .row2:last-child { margin-bottom: 0; }
+  .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  label { font-size: 12px; color: var(--text2); display: block; margin-bottom: 4px; }
+  select {
+    width: 100%; height: 40px; padding: 0 8px;
+    border-radius: var(--radius); border: 0.5px solid var(--border2);
+    background: var(--bg2); color: var(--text);
+    font-size: 15px; -webkit-appearance: none; appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23888' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 10px center;
+    padding-right: 28px;
+  }
+  .meter-row { display: flex; }
+  .meter-row select:first-child { border-radius: var(--radius) 0 0 var(--radius); border-right: none; flex: 1; }
+  .meter-sep { height: 40px; display: flex; align-items: center; padding: 0 8px; font-size: 16px; font-weight: 600; color: var(--text2); background: var(--bg3); border-top: 0.5px solid var(--border2); border-bottom: 0.5px solid var(--border2); }
+  .meter-row select:last-child { border-radius: 0 var(--radius) var(--radius) 0; width: 64px; padding-right: 4px; background-image: none; }
+  .ss-val { font-size: 15px; font-weight: 500; color: var(--text); height: 40px; display: flex; align-items: center; }
+  .display { background: var(--bg); border-radius: var(--radius-lg); border: 0.5px solid var(--border); overflow: hidden; margin-bottom: 12px; }
+  .readout-row { display: flex; }
+  .readout-block { flex: 1; padding: 16px 8px 12px; text-align: center; }
+  .readout-block + .readout-block { border-left: 0.5px solid var(--border); }
+  .rlbl { font-size: 10px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 6px; }
+  .rval { font-size: 28px; font-weight: 500; color: var(--text); line-height: 1; font-variant-numeric: tabular-nums; }
+  .rval.blue { color: var(--blue); }
+  .rsub { font-size: 11px; color: var(--text2); margin-top: 4px; }
+  .scale-wrap { padding: 12px 16px 4px; border-top: 0.5px solid var(--border); }
+  .scale-ticks { position: relative; height: 8px; margin-bottom: 4px; }
+  .tick { position: absolute; width: 1px; background: var(--border); height: 100%; transform: translateX(-50%); }
+  .tick.major { background: var(--border2); }
+  .scale-track { height: 6px; border-radius: 3px; background: var(--bg3); position: relative; }
+  .scale-fill { height: 100%; border-radius: 3px; background: var(--blue); transition: width .15s; }
+  .scale-thumb { width: 16px; height: 16px; border-radius: 50%; background: var(--blue); border: 2px solid var(--bg); position: absolute; top: 50%; transform: translate(-50%, -50%); transition: left .15s; box-shadow: 0 0 0 1px var(--blue); }
+  .scale-labels { position: relative; height: 18px; margin-top: 6px; }
+  .scale-labels span { position: absolute; font-size: 10px; color: var(--text3); transform: translateX(-50%); }
+  .note { font-size: 13px; text-align: center; padding: 10px 16px 14px; min-height: 20px; }
+  .note.ok { color: var(--green); }
+  .note.warn { color: var(--amber); }
+  .note.err { color: var(--red); }
+  .note.muted { color: var(--text2); }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <h1>ND Calculator</h1>
+  <p class="tagline">Sony FX9 / FX6 · Slog 3</p>
+
+  <div class="card">
+    <p class="section-label">Camera</p>
+    <div class="row2">
+      <div>
+        <label>Base ISO</label>
+        <select id="base-iso" onchange="calc()">
+          <option value="800">ISO 800</option>
+          <option value="4000">ISO 4000</option>
+          <option value="12800">ISO 12800</option>
+        </select>
+      </div>
+      <div>
+        <label>Target aperture</label>
+        <select id="lens-f" onchange="calc()">
+          <option value="1">f/1</option>
+          <option value="1.1">f/1.1</option>
+          <option value="1.2">f/1.2</option>
+          <option value="1.4">f/1.4</option>
+          <option value="1.6">f/1.6</option>
+          <option value="1.8" selected>f/1.8</option>
+          <option value="2">f/2</option>
+          <option value="2.2">f/2.2</option>
+          <option value="2.5">f/2.5</option>
+          <option value="2.8">f/2.8</option>
+          <option value="3.2">f/3.2</option>
+          <option value="3.5">f/3.5</option>
+          <option value="4">f/4</option>
+          <option value="4.5">f/4.5</option>
+          <option value="5">f/5</option>
+          <option value="5.6">f/5.6</option>
+          <option value="6.3">f/6.3</option>
+          <option value="7.1">f/7.1</option>
+          <option value="8">f/8</option>
+          <option value="9">f/9</option>
+          <option value="10">f/10</option>
+          <option value="11">f/11</option>
+        </select>
+      </div>
+    </div>
+    <div class="row3">
+      <div>
+        <label>Frame rate</label>
+        <select id="fps" onchange="updateShutter(); calc()">
+          <option value="24">24 fps</option>
+          <option value="25" selected>25 fps</option>
+          <option value="50">50 fps</option>
+          <option value="100">100 fps</option>
+          <option value="120">120 fps</option>
+        </select>
+      </div>
+      <div>
+        <label>Shutter angle</label>
+        <select id="shutter-angle" onchange="updateShutter(); calc()">
+          <option value="180" selected>180°</option>
+          <option value="172.8">172.8°</option>
+          <option value="144">144°</option>
+          <option value="90">90°</option>
+          <option value="45">45°</option>
+        </select>
+      </div>
+      <div>
+        <label>Shutter speed</label>
+        <div class="ss-val" id="ss-display">1/50s</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <p class="section-label">Light meter</p>
+    <div class="row2">
+      <div>
+        <label>Reading</label>
+        <div class="meter-row">
+          <select id="meter-f" onchange="calc()">
+            <option value="1">f/1</option>
+            <option value="1.1">f/1.1</option>
+            <option value="1.2">f/1.2</option>
+            <option value="1.4">f/1.4</option>
+            <option value="1.6">f/1.6</option>
+            <option value="1.8">f/1.8</option>
+            <option value="2">f/2</option>
+            <option value="2.2">f/2.2</option>
+            <option value="2.5">f/2.5</option>
+            <option value="2.8">f/2.8</option>
+            <option value="3.2">f/3.2</option>
+            <option value="3.5">f/3.5</option>
+            <option value="4">f/4</option>
+            <option value="4.5">f/4.5</option>
+            <option value="5">f/5</option>
+            <option value="5.6" selected>f/5.6</option>
+            <option value="6.3">f/6.3</option>
+            <option value="7.1">f/7.1</option>
+            <option value="8">f/8</option>
+            <option value="9">f/9</option>
+            <option value="10">f/10</option>
+            <option value="11">f/11</option>
+            <option value="13">f/13</option>
+            <option value="14">f/14</option>
+            <option value="16">f/16</option>
+            <option value="18">f/18</option>
+            <option value="20">f/20</option>
+            <option value="22">f/22</option>
+            <option value="25">f/25</option>
+            <option value="29">f/29</option>
+            <option value="32">f/32</option>
+            <option value="36">f/36</option>
+            <option value="40">f/40</option>
+            <option value="45">f/45</option>
+            <option value="51">f/51</option>
+            <option value="57">f/57</option>
+            <option value="64">f/64</option>
+            <option value="72">f/72</option>
+            <option value="80">f/80</option>
+            <option value="90">f/90</option>
+          </select>
+          <div class="meter-sep">.</div>
+          <select id="meter-tenth" onchange="calc()">
+            <option value="0">0</option>
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+            <option value="5">5</option>
+            <option value="6">6</option>
+            <option value="7">7</option>
+            <option value="8">8</option>
+            <option value="9">9</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <label>Meter ISO</label>
+        <select id="meter-iso" onchange="calc()">
+          <option value="25">ISO 25</option>
+          <option value="50">ISO 50</option>
+          <option value="64">ISO 64</option>
+          <option value="100">ISO 100</option>
+          <option value="160">ISO 160</option>
+          <option value="200">ISO 200</option>
+          <option value="320">ISO 320</option>
+          <option value="400">ISO 400</option>
+          <option value="500">ISO 500</option>
+          <option value="640">ISO 640</option>
+          <option value="800" selected>ISO 800</option>
+          <option value="1000">ISO 1000</option>
+          <option value="1250">ISO 1250</option>
+          <option value="1600">ISO 1600</option>
+          <option value="2000">ISO 2000</option>
+          <option value="2500">ISO 2500</option>
+          <option value="3200">ISO 3200</option>
+          <option value="4000">ISO 4000</option>
+          <option value="5000">ISO 5000</option>
+          <option value="6400">ISO 6400</option>
+          <option value="8000">ISO 8000</option>
+          <option value="10000">ISO 10000</option>
+          <option value="12800">ISO 12800</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="display">
+    <div class="readout-row">
+      <div class="readout-block">
+        <div class="rlbl">Set ND</div>
+        <div class="rval blue" id="res-nd">—</div>
+        <div class="rsub" id="res-nd-stops">—</div>
+      </div>
+      <div class="readout-block">
+        <div class="rlbl">Aperture</div>
+        <div class="rval" id="res-ap">—</div>
+        <div class="rsub">as set</div>
+      </div>
+      <div class="readout-block">
+        <div class="rlbl">Residual</div>
+        <div class="rval" id="res-residual" style="font-size:24px">—</div>
+        <div class="rsub" id="res-residual-sub">EV</div>
+      </div>
+    </div>
+    <div class="scale-wrap">
+      <div class="scale-ticks" id="scale-ticks"></div>
+      <div class="scale-track">
+        <div class="scale-fill" id="scale-fill" style="width:0%"></div>
+        <div class="scale-thumb" id="scale-thumb" style="left:0%"></div>
+      </div>
+      <div class="scale-labels" id="scale-labels"></div>
+    </div>
+    <div class="note muted" id="res-note">—</div>
+  </div>
+
+</div>
+<script>
+const ND_STEPS = [
+  {label:'CLEAR', stops:0},
+  ...[4,5,6,7,8,10,11,13,16,19,23,27,32,38,45,54,64,76,91,108,128].map(d=>({label:'1/'+d, stops:Math.log2(d)}))
+];
+const maxStops = Math.log2(128);
+const EXACT_THRESHOLD = 0.15;
+
+function pct(s){ return Math.max(0, Math.min(100, (s/maxStops)*100)); }
+
+function buildScale(){
+  const ticksEl = document.getElementById('scale-ticks');
+  const labelsEl = document.getElementById('scale-labels');
+  const majorStops = [0, Math.log2(4), Math.log2(16), Math.log2(64), Math.log2(128)];
+  for(const n of ND_STEPS){
+    const t = document.createElement('div');
+    t.className = 'tick' + (majorStops.some(s=>Math.abs(s-n.stops)<0.05) ? ' major' : '');
+    t.style.left = pct(n.stops)+'%';
+    ticksEl.appendChild(t);
+  }
+  for(const ls of [{s:0,l:'CLEAR'},{s:Math.log2(4),l:'1/4'},{s:Math.log2(16),l:'1/16'},{s:Math.log2(64),l:'1/64'},{s:Math.log2(128),l:'1/128'}]){
+    const sp = document.createElement('span');
+    sp.textContent = ls.l;
+    sp.style.left = pct(ls.s)+'%';
+    labelsEl.appendChild(sp);
+  }
+}
+
+function getShutterDenom(){
+  const fps = parseFloat(document.getElementById('fps').value);
+  const angle = parseFloat(document.getElementById('shutter-angle').value);
+  return (360/angle)*fps;
+}
+
+function updateShutter(){
+  document.getElementById('ss-display').textContent = '1/'+Math.round(getShutterDenom())+'s';
+}
+
+function calc(){
+  updateShutter();
+  const cameraISO = parseFloat(document.getElementById('base-iso').value);
+  const meterISO = parseFloat(document.getElementById('meter-iso').value);
+  const mF = parseFloat(document.getElementById('meter-f').value);
+  const mT = parseInt(document.getElementById('meter-tenth').value);
+  const lensF = parseFloat(document.getElementById('lens-f').value);
+  const shutterDenom = getShutterDenom();
+
+  const meterFull = mF * Math.pow(2, (mT*0.1)/2);
+  const isoShiftStops = Math.log2(cameraISO/meterISO);
+  const shutterShiftStops = Math.log2(shutterDenom/50);
+  const evNeeded = 2*Math.log2(meterFull/lensF) - shutterShiftStops + isoShiftStops;
+
+  let bestIdx=0, bestDiff=Infinity;
+  for(let i=0;i<ND_STEPS.length;i++){
+    const d = Math.abs(ND_STEPS[i].stops-evNeeded);
+    if(d<bestDiff){ bestDiff=d; bestIdx=i; }
+  }
+  const best = ND_STEPS[bestIdx];
+  const residual = evNeeded - best.stops;
+
+  document.getElementById('res-nd').textContent = best.label==='CLEAR' ? 'CLEAR' : best.label;
+  document.getElementById('res-nd-stops').textContent = best.stops===0 ? 'no filter' : best.stops.toFixed(1)+' stops';
+  document.getElementById('res-ap').textContent = 'f/'+lensF;
+
+  const resEl = document.getElementById('res-residual');
+  const resSub = document.getElementById('res-residual-sub');
+  if(Math.abs(residual) <= EXACT_THRESHOLD){
+    resEl.textContent='±0'; resEl.style.color='var(--green)'; resSub.textContent='exact';
+  } else {
+    resEl.textContent=(residual>0?'+':'')+residual.toFixed(1);
+    resEl.style.color=Math.abs(residual)<0.4?'var(--amber)':'var(--red)';
+    resSub.textContent='EV '+(residual>0?'over':'under');
+  }
+
+  document.getElementById('scale-thumb').style.left = Math.max(0,Math.min(100,pct(evNeeded)))+'%';
+  document.getElementById('scale-fill').style.width = Math.max(0,Math.min(100,pct(best.stops)))+'%';
+
+  const noteEl = document.getElementById('res-note');
+  const prevLabel = bestIdx>0 ? ND_STEPS[bestIdx-1].label : null;
+  const nextLabel = bestIdx<ND_STEPS.length-1 ? ND_STEPS[bestIdx+1].label : null;
+
+  if(evNeeded<0){
+    noteEl.textContent='No ND needed — scene is under target exposure';
+    noteEl.className='note muted';
+  } else if(evNeeded>maxStops+0.5){
+    noteEl.textContent='Exceeds 1/128 — add external ND';
+    noteEl.className='note err';
+  } else if(Math.abs(residual) <= EXACT_THRESHOLD){
+    noteEl.textContent='Exact — ND '+best.label+' at f/'+lensF;
+    noteEl.className='note ok';
+  } else if(residual>0){
+    noteEl.textContent=residual.toFixed(1)+' EV over'+(nextLabel?' — try ND '+nextLabel:'');
+    noteEl.className='note warn';
+  } else {
+    noteEl.textContent=Math.abs(residual).toFixed(1)+' EV under'+(prevLabel?' — try ND '+prevLabel:'');
+    noteEl.className='note warn';
+  }
+}
+
+buildScale();
+calc();
+</script>
+</body>
+</html>
